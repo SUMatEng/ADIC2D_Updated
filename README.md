@@ -56,6 +56,6 @@ Paper can be accessed at: https://doi.org/10.3390/rs12182906
 ## List of changes:
 * Line 10 of ImgCorr has been updated to normalise the image gradients determined by imgradientxy.
 * CSTrans and CSTransRobust use the R2022b+ calibration API (`estimateExtrinsics`, `img2world2d`, `rigidtform3d`) and accept a `cameraParameters` object from the Camera Calibrator app.
-* CSTrans and CSTransRobust undistort the calibration target points of the last calibration image before the extrinsics are estimated. The previous version passed distorted points, which biased world positions and displacements (in a synthetic test with known parameters, by about 0.2 mm in position and 0.7 % in displacement).
+* CSTrans and CSTransRobust undistort the calibration target points of the last calibration image before the extrinsics are estimated. The previous version passed distorted points, which biased world positions and displacements (in a synthetic test with known parameters, by about 0.2 mm in position and 0.6 % in displacement).
 * CSTransRobust returns NaN, rather than spurious values, for subsets that failed correlation.
 * Without calibration (`WorldCTs=0`, `ImgCTs=0`), positions and displacements are returned in pixels directly and `rho` is ignored.
