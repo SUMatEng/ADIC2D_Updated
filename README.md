@@ -35,14 +35,6 @@ An example file which runs the 2D DIC Challenge version 1 image sets of Samples 
 
 In order to run this example file Samples 1, 2 and 3 of the DIC challenge must be downloaded from the SEM website https://www.idics.org/challenge/ (these image sets are contained in the "Previous DIC Challenge 1.0 Data" link). Thereafter they need to be unzipped and the unzipped folders of each sample need to be placed in a folder within the working directory named "DIC Challenge 1.0". (Alternatively you can save the Sample images to a location of your choice and modify the variable "ImageLocation", of line 99, to have the appropriate string for the full path to the folder containing the images)
 
-### MATLAB version and calibration objects:
-ADIC2D requires MATLAB R2022b or later with the Computer Vision Toolbox when calibration is used. From R2022b the toolbox uses the premultiply convention: extrinsics are `rigidtform3d` objects (X_c = R*X_w + t) obtained with `estimateExtrinsics`, and image points are mapped to the world CS with `img2world2d`; these replace the legacy `extrinsics` and `pointsToWorld` functions, whose rotation matrices were the transpose (X_c = X_w*R + t). Equation (6) is accordingly implemented as t_spec = t - R*[0; 0; rho].
-
-Calibration can be supplied in three ways:
-* `WorldCTs=0` and `ImgCTs=0`: no calibration; positions and displacements are returned in pixels.
-* Calibration targets, `WorldCTs` (M-by-2) and `ImgCTs` (M-by-2-by-P): CSTrans calls `estimateCameraParameters` and uses the last calibration image to define the world CS. The target points of that image are undistorted before `estimateExtrinsics` is called, since that function does not model lens distortion.
-* A `cameraParameters` object, for example exported from MATLAB's Camera Calibrator app, passed as `WorldCTs` (`ImgCTs` is then ignored). The extrinsics of the last calibration image (`PatternExtrinsics(end)`) define the world CS.
-
 ## License:
 Note that use of this code (ADIC2D and all its sub-functions) falls under the GNU GENERAL PUBLIC LICENSE Version 3. Furthermore, note that in the case of using this code for works related to publications (scientific or otherwise) requires citing of the source paper (citation given below).
 
@@ -55,7 +47,5 @@ Paper can be accessed at: https://doi.org/10.3390/rs12182906
 
 ## List of changes:
 * Line 10 of ImgCorr has been updated to normalise the image gradients determined by imgradientxy.
-* CSTrans and CSTransRobust use the R2022b+ calibration API (`estimateExtrinsics`, `img2world2d`, `rigidtform3d`) and accept a `cameraParameters` object from the Camera Calibrator app.
-* CSTrans and CSTransRobust undistort the calibration target points of the last calibration image before the extrinsics are estimated. The previous version passed distorted points, which biased world positions and displacements (in a synthetic test with known parameters, by about 0.2 mm in position and 0.6 % in displacement).
-* CSTransRobust returns NaN, rather than spurious values, for subsets that failed correlation.
-* Without calibration (`WorldCTs=0`, `ImgCTs=0`), positions and displacements are returned in pixels directly and `rho` is ignored.
+* CSTrans and CSTransRobust have been updated for the calibration functions of MATLAB R2022b and later (premultiply convention), which is now the minimum version required: `extrinsics` and `pointsToWorld` are replaced by `estimateExtrinsics` and `img2world2d`, and Equation (6) is evaluated with the transposed rotation matrix (`Extr.R` is the transpose of the legacy `R`).
+* The calibration targets of the last calibration image are undistorted before the extrinsic parameters are determined, since `estimateExtrinsics` (like `extrinsics`) does not account for lens distortion.
