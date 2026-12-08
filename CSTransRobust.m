@@ -6,7 +6,7 @@ function PD=CSTransRobust(n,PD,WorldCTs,ImgCTs,rho)
 		Extr=CamParams.PatternExtrinsics(end); % world-to-camera transformation of the last calibration image
 	elseif any(WorldCTs(:)~=0) || any(ImgCTs(:)~=0)
 		CamParams=estimateCameraParameters(ImgCTs,WorldCTs,'ImageSize',PD(1).ImgSize); % Section 2.1.4
-		Extr=estimateExtrinsics(ImgCTs(:,:,end),WorldCTs,CamParams.Intrinsics); % rigidtform3d, Xc=R*Xw+t (premultiply convention)
+		Extr=estimateExtrinsics(undistortPoints(ImgCTs(:,:,end),CamParams),WorldCTs,CamParams.Intrinsics); % rigidtform3d, Xc=R*Xw+t (premultiply convention); estimateExtrinsics ignores lens distortion, hence the points are undistorted first
 	else
 		CamParams=[]; % no calibration: world CS coincides with the distorted sensor CS (units of pixels)
 	end
