@@ -1,17 +1,27 @@
 function PD=CSTrans(n,PD,WorldCTs,ImgCTs,rho)
-	if WorldCTs~=0 | ImgCTs~=0
-		CamParams=estimateCameraParameters(ImgCTs,WorldCTs); % Section 2.1.4
+	% Requires MATLAB R2022b or later (premultiply convention: K, rigidtform3d, estimateExtrinsics, img2world2d)
+	% WorldCTs may alternatively be a cameraParameters object (e.g. exported from the Camera Calibrator app), in which case ImgCTs is ignored
+	if isa(WorldCTs,'cameraParameters')
+		CamParams=WorldCTs; % calibration performed beforehand
+		Extr=CamParams.PatternExtrinsics(end); % world-to-camera transformation of the last calibration image
+	elseif any(WorldCTs(:)~=0) || any(ImgCTs(:)~=0)
+		CamParams=estimateCameraParameters(ImgCTs,WorldCTs,'ImageSize',PD(1).ImgSize); % Section 2.1.4
+		Extr=estimateExtrinsics(ImgCTs(:,:,end),WorldCTs,CamParams.Intrinsics); % rigidtform3d, Xc=R*Xw+t (premultiply convention)
 	else
-		CamParams=cameraParameters('ImageSize',PD(1).ImgSize,'IntrinsicMatrix',eye(3),'WorldPoints',PD(1).Xos','RotationVectors',[0,0,0],'TranslationVectors',[0,0,0]);
-		WorldCTs=PD(1).Xos'; ImgCTs=PD(1).Xos';
+		CamParams=[]; % no calibration: world CS coincides with the distorted sensor CS (units of pixels)
 	end
-	[R,T]=extrinsics(ImgCTs(:,:,end),WorldCTs,CamParams);
-	Tspec=T-[0,0,rho]*R; % Equation (6)
+	if ~isempty(CamParams)
+		Tspec=rigidtform3d(Extr.R,Extr.Translation-(Extr.R*[0;0;rho])'); % Equation (6), premultiply form of T-[0,0,rho]*R
+	end
 	for d=1:n
 		Xds(1,:)=PD(d).Xos(1,:)+PD(d).P(1,:); % Equation (24)
 		Xds(2,:)=PD(d).Xos(2,:)+PD(d).P(7,:); % Equation (24)
-		PD(d).Xow=pointsToWorld(CamParams,R,Tspec, undistortPoints(PD(d).Xos',CamParams))';
-		Xdw=pointsToWorld(CamParams,R,Tspec, undistortPoints(Xds',CamParams))';
+		if isempty(CamParams)
+			PD(d).Xow=PD(d).Xos; Xdw=Xds;
+		else
+			PD(d).Xow=img2world2d(undistortPoints(PD(d).Xos',CamParams),Tspec,CamParams.Intrinsics)';
+			Xdw=img2world2d(undistortPoints(Xds',CamParams),Tspec,CamParams.Intrinsics)';
+		end
 		PD(d).Uw=Xdw-PD(d).Xow; % Equation (26)
 		PD(d).CamParams=CamParams;
 	end
