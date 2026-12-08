@@ -47,5 +47,5 @@ Paper can be accessed at: https://doi.org/10.3390/rs12182906
 
 ## List of changes:
 * Line 10 of ImgCorr has been updated to normalise the image gradients determined by imgradientxy.
-* CSTrans and CSTransRobust have been updated for the calibration functions of MATLAB R2022b and later (premultiply convention), which is now the minimum version required: `extrinsics` and `pointsToWorld` are replaced by `estimateExtrinsics` and `img2world2d`, and Equation (6) is evaluated with the transposed rotation matrix (`Extr.R` is the transpose of the legacy `R`).
+* CSTrans and CSTransRobust have been updated for the calibration functions of MATLAB R2022b and later (premultiply convention), which is now the minimum version required: `extrinsics` and `pointsToWorld` are replaced by `estimateExtrinsics` and `img2world2d` (which require the `cameraIntrinsics` object created on the added line 8), and Equation (6) is evaluated with the transposed rotation matrix (`Extr.R` is the transpose of the legacy `R`).
 * The calibration targets of the last calibration image are undistorted before the extrinsic parameters are determined, since `estimateExtrinsics` (like `extrinsics`) does not account for lens distortion.
