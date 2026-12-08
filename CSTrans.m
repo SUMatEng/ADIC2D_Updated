@@ -11,8 +11,8 @@ function PD=CSTrans(n,PD,WorldCTs,ImgCTs,rho)
 	for d=1:n
 		Xds(1,:)=PD(d).Xos(1,:)+PD(d).P(1,:); % Equation (24)
 		Xds(2,:)=PD(d).Xos(2,:)+PD(d).P(7,:); % Equation (24)
-		PD(d).Xow=img2world2d(undistortPoints(PD(d).Xos',CamParams),Tspec,Intr)';
-		Xdw=img2world2d(undistortPoints(Xds',CamParams),Tspec,Intr)';
+		PD(d).Xow=img2world2d(UndistortPasser(PD(d).Xos',CamParams),Tspec,Intr)';
+		Xdw=img2world2d(UndistortPasser(Xds',CamParams),Tspec,Intr)';
 		PD(d).Uw=Xdw-PD(d).Xow; % Equation (26)
 		PD(d).CamParams=CamParams;
 	end

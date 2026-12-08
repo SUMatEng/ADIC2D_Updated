@@ -12,8 +12,8 @@ function PD=CSTransRobust(n,PD,WorldCTs,ImgCTs,rho)
 		Xds(1,:)=PD(d).Xos(1,:)+PD(d).P(1,:); % Equation (24)
 		Xds(2,:)=PD(d).Xos(2,:)+PD(d).P(7,:); % Equation (24)
 		indValid=find((isnan(Xds(1,:))+isnan(Xds(2,:)))==0); % determine indices of invalid subsets so that they are not analysed (which causes code to crash)
-		PD(d).Xow(:,indValid)=img2world2d(undistortPoints(PD(d).Xos(:,indValid)',CamParams),Tspec,Intr)';
-		Xdw(:,indValid)=img2world2d(undistortPoints(Xds(:,indValid)',CamParams),Tspec,Intr)';  
+		PD(d).Xow(:,indValid)=img2world2d(UndistortPasser(PD(d).Xos(:,indValid)',CamParams),Tspec,Intr)';
+		Xdw(:,indValid)=img2world2d(UndistortPasser(Xds(:,indValid)',CamParams),Tspec,Intr)';  
 		PD(d).Uw=Xdw-PD(d).Xow; % Equation (26)
 		PD(d).CamParams=CamParams;
 	end
